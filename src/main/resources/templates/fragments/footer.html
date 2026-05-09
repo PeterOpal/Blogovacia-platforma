@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+    <footer class="text-dark pb-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <img src="https://png.pngtree.com/png-vector/20231224/ourmid/pngtree-tech-news-on-a-torn-paper-background-an-png-image_10952572.png" alt="Logo" style="height: 100px;">
+                    <p>Tech blog pre všetkých.</p>
+                    <small class="text-muted">&copy; 2024 Peter Opál | projekt WAJ | UKF</small>
+                </div>
+
+                <div class="col-md-2 mb-3">
+                    <h6 class="fw-bold">INFORMÁCIE</h6>
+                    <ul class="list-unstyled">
+                        <li><a th:href="@{/registracia}" class="text-dark text-decoration-none">Registrácia</a></li>
+                        <li><a href="#" class="text-dark text-decoration-none">Pravidlá stránky</a></li>
+                        <li><a href="#" class="text-dark text-decoration-none">Ako sa stať autorom</a></li>
+                        <li><a th:href="@{/o-platforme}" class="text-dark text-decoration-none">O platforme</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-md-2 mb-3">
+                    <h6 class="fw-bold">ČLÁNKY</h6>
+                    <ul class="list-unstyled">
+                        <li><a th:href="@{/}" class="text-dark text-decoration-none">Všetky články</a></li>
+                        <li><a th:href="@{/kategoria/1}" class="text-dark text-decoration-none">Umelá inteligencia</a></li>
+                        <li><a th:href="@{/kategoria/2}" class="text-dark text-decoration-none">Programovanie</a></li>
+                        <li><a th:href="@{/kategoria/7}" class="text-dark text-decoration-none">Vývoj hier</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-md-2 mb-3">
+                    <h6 class="fw-bold">SOCIAL</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-dark text-decoration-none">Twitter</a></li>
+                        <li><a href="#" class="text-dark text-decoration-none">Facebook</a></li>
+                        <li><a href="#" class="text-dark text-decoration-none">Instagram</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Články | TECH blog</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+</head>
+<body>
+<header th:replace="fragments/header :: header"></header>
+
+<section class="page-header">
+    <img th:src="${post.previewImagePath}" alt="Background Image">
+    <h1 th:text="${post.postTitle}"></h1>
+    <ul>
+        <li><a href="/">Všetky články</a></li>
+        <li><a th:href="@{'/kategoria/' + ${post.category.id}}" th:text="${post.category.categoryName}"></a></li>
+        <li th:text="${post.postTitle}"></li>
+    </ul>
+    <div class="post-meta">
+        <i class="fas fa-user"></i> Autor: <a th:href="'/autor/' + ${post.author.id}"><span th:text="${post.author.firstName + ' ' + post.author.lastName}"></span></a>
+        <div class="d-flex align-items-center justify-content-center gap-2 ">
+            <form th:action="@{/pridat/like}" method="post" class="d-inline">
+                <input type="hidden" name="post_id" th:value="${post.id}"/>
+                <input type="hidden" name="like_type" th:value="like"/>
+                <button type="submit" class="btn btn-light d-flex align-items-center btn-without-border"
+                        th:styleappend="${likeDetails != null and likeDetails.likeType == 'like'} ? 'background: black !important;'">
+                    <i class="fas fa-thumbs-up me-1"></i>
+                    <span th:text="'Likes: ' + ${likeCount}"></span>
+                </button>
+            </form>
+            <form th:action="@{/pridat/like}" method="post" class="d-inline">
+                <input type="hidden" name="post_id" th:value="${post.id}"/>
+                <input type="hidden" name="like_type" th:value="dislike"/>
+                <button type="submit" class="btn btn-light d-flex align-items-center btn-without-border"
+                        th:styleappend="${likeDetails != null and likeDetails.likeType == 'dislike'} ? 'background: black !important;'">
+                    <i class="fas fa-thumbs-down me-1"></i>
+                    <span th:text="'Dislikes: ' + ${dislikeCount}"></span>
+                </button>
+            </form>
+        </div>
+        <i class="fas fa-eye"></i> Zobrazenia: <span th:text="${post.views}"></span>
+        <div th:if="${likeMessage != null}" class="alert alert-success mt-20" role="alert">
+            <span th:text="${likeMessage}"></span>
+        </div>
+    </div>
+    <div class="post-tags" th:if="${post.tags != null && !#lists.isEmpty(post.tags)}">
+        <div class="tag" th:each="tag : ${post.tags}" th:text="${tag.name}"></div>
+    </div>
+</section>
+
+<section class="blog-content">
+    <div class="container">
+        <div th:utext="${post.postContent}"></div>
+    </div>
+</section>
+
+<!-- github repository -->
+<section class="container my-5" th:if="${post.githubRepository != null and (post.githubRepository != '')}" style="padding: 50px;">
+    <div class="row">
+        <div class="col-md-8">
+            <h2>Pozrite si celý zdrojový kód na GitHub repository!</h2>
+        </div>
+        <div class="col-md-4 text-center">
+            <a th:href="${post.githubRepository}" class="btn btn-primary btn-lg" target="_blank" rel="noopener noreferrer">
+                <i class="fab fa-github"></i> GitHub repository
+            </a>
+        </div>
+    </div>
+</section>
+
+
+<hr class="custom-hr">
+
+<section class="comments" id="hodnotenie">
+    <div class="container py-5">
+        <h2 class="text-center mb-4"><b>Hodnotenie článku</b></h2>
+        <div sec:authorize="hasAuthority('reader')" th:if="${!hasCommented}">
+            <div class="comment">
+                <div class="comment-author orange"
+                     th:text="${#authentication.principal.firstName}+' '+${#authentication.principal.lastName}"></div>
+
+                <div class="comment-text">
+                    <form th:action="@{/hodnotenie/pridat}" method="post" class="d-flex align-items-center">
+                        <input type="hidden" name="postId" th:value="${post.id}"/>
+                        <input type="text" name="text" class="form-control me-2"
+                               placeholder="Napíšte aj vy svoj názor..." required>
+
+                        <button type="submit" class="btn btn-primary">Odoslať</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="comment" th:each="comment : ${post.comments}">
+            <div class="comment-author"
+                 th:text="${comment.user.firstName + ' ' + comment.user.lastName} + ' - ' + ${#dates.format(comment.created_at, 'dd.MM.yyyy, HH:mm')}"></div>
+
+            <!--<div class="comment-text" th:attr="id='comment-text-' + ${comment.id}" th:text="${comment.comment}"></div>-->
+            <div class="comment-text" th:attr="id='comment-text-' + ${comment.id}" th:if="!${comment.banned}" th:text="${comment.comment}"></div>
+            <div class="comment-text banned" th:attr="id='comment-text-' + ${comment.id}" th:if="${comment.banned}">
+                <em>Tento komentár bol odstránený z dôvodu porušenia pravidiel.</em>
+            </div>
+
+            <div sec:authorize="hasAuthority('admin') or hasAuthority('author')" th:if="!${comment.banned}">
+                <form th:action="@{/hodnotenie/ban}" method="post">
+                    <input type="hidden" name="commentId" th:value="${comment.id}" />
+                    <button type="submit" class="btn btn-danger">Ban comment</button>
+                </form>
+            </div>
+
+            <div th:if="${#authentication.principal.id == comment.user.id}">
+                <div class="d-flex gap-2 mt-2" th:attr="id='comment-buttons-' + ${comment.id}" th:if="!${comment.banned}">
+                    <button class="btn btn-warning"
+                            th:attr="onclick='showEditForm(' + ${comment.id} + ', \'' + ${comment.comment} + '\')'">
+                        Upraviť
+                    </button>
+
+                    <form th:action="@{/hodnotenie/vymazat}" method="post">
+                        <input type="hidden" name="commentId" th:value="${comment.id}" />
+                        <button type="submit" class="btn btn-danger">Vymazať</button>
+                    </form>
+                </div>
+                <div class="orange" th:if="${comment.banned}">
+                    <p>Váš komentár bol zablokovaný. Nemôžete ho ani upraviť, ani vymazať!</p>
+                </div>
+            </div>
+        </div>
+
+
+        <div sec:authorize="hasAuthority('admin') or hasAuthority('author')">
+            <div th:if="${#lists.isEmpty(post.comments)}">
+                <p>Tento článok ešte nebol ohodnotený! Túto správu vidí iba autor a administrátor.</p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div th:if="${recommendedPosts != null && !#lists.isEmpty(recommendedPosts)}">
+
+    <hr class="custom-hr">
+
+    <section class="recommandations">
+        <div class="container py-5">
+            <h2 class="text-center mb-4"><b>Prečítajte si ďalšie články v tejto kategórii</b></h2>
+            <div class="row g-4">
+                <div th:each="post : ${recommendedPosts}" class="col-md-4">
+                    <a th:href="'/clanok/' + ${post.id}" style="text-decoration: none">
+                        <div class="blog-card position-relative">
+                            <img th:src="${post.previewImagePath != null ? post.previewImagePath : 'https://via.placeholder.com/400x200'}"
+                                 alt="preview image" class="w-100">
+                            <div class="blog-date" th:utext="${#dates.format(post.createdAt, 'dd.MM.yyyy')} + '<br>' + ${post.timeToRead} + ' min. na prečítanie'"></div>
+                            <div class="blog-card-text">
+                                <div class="blog-title" th:text="${post.postTitle}"></div>
+                                <div class="blog-description" th:text="${post.shortDescription}"></div>
+                                <div class="blog-footer">
+                                    <div class="blog-author" th:text="'Napísal: ' + ${post.author.firstName} + ' ' + ${post.author.lastName}"></div>
+                                    <span th:if="${post.techLevel == 'beginner'}" class="blog-author">
+                                        <i class="fas fa-leaf" style="color: green;"></i> pre začiatočníkov
+                                    </span>
+                                    <span th:if="${post.techLevel == 'intermediate'}" class="blog-author">
+                                        <i class="fas fa-user-graduate" style="color: goldenrod;"></i> pre pokročilých
+                                    </span>
+                                    <span th:if="${post.techLevel == 'advanced'}" class="blog-author">
+                                        <i class="fas fa-brain" style="color: red;"></i> pre expertov
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    function showEditForm(commentId, commentText) {
+        const csrfInput = document.querySelector('input[name="_csrf"]').cloneNode(true);
+
+        const commentContainer = document.getElementById(`comment-text-${commentId}`);
+        const buttonsContainer = document.getElementById(`comment-buttons-${commentId}`);
+
+        commentContainer.innerHTML =
+            `<form action="/hodnotenie/upravit" method="post" class="d-flex align-items-center">
+                    ${csrfInput.outerHTML}
+                <input type="hidden" name="commentId" value="${commentId}" />
+                <input type="text" name="text" class="form-control me-2" value="${commentText}" required />
+                <button type="submit" class="btn btn-primary">Aktualizovať</button>
+                <button type="button" class="btn btn-secondary ms-2" onclick="cancelEdit(${commentId}, '${commentText}')">Zrušiť</button>
+             </form>`;
+
+        buttonsContainer.style.cssText = "display: none !important";
+    }
+
+    function cancelEdit(commentId, originalText) {
+        const commentContainer = document.getElementById(`comment-text-${commentId}`);
+        const buttonsContainer = document.getElementById(`comment-buttons-${commentId}`);
+
+        commentContainer.textContent = originalText;
+
+        buttonsContainer.style.display = "flex";
+    }
+
+</script>
+
+<footer th:replace="fragments/footer :: footer"></footer>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"
+        integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"
+        integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF"
+        crossorigin="anonymous"></script>
+<script th:src="@{/script.js}"></script>
+
+</body>
+</html>

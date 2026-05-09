@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+</head>
+<body>
+
+<nav class="navbar navbar-light" th:fragment="header">
+    <div class="container-fluid">
+        <a class="navbar-brand logo" href="/"></a>
+
+        <div class="d-flex justify-content-center flex-grow-1 navbar-center">
+            <a class="nav-link mx-3" href="/" th:classappend="${activePage == 'index' ? 'active-nav' : ''}">Články</a>
+            <a class="nav-link mx-3" href="#">Pravidlá stránky</a>
+            <a class="nav-link mx-3" href="#">Ako sa stať autorom</a>
+            <a class="nav-link mx-3" href="/o-platforme" th:classappend="${activePage == 'about-us' ? 'active-nav' : ''}">O platforme</a>
+        </div>
+
+        <a href="/login" class="btn-login-bg btn-login" sec:authorize="!isAuthenticated()">
+            <span>Prihlásiť sa</span>
+        </a>
+
+        <div class="dropdown" sec:authorize="isAuthenticated()">
+            <a class="d-flex align-items-center text-decoration-none dropdown-toggle" href="#" id="userDropdown"
+               data-bs-toggle="dropdown" aria-expanded="false">
+                <img style="object-fit: cover;" th:src="'/profile_img/' + (${#authentication.principal.imagePath != null ? #authentication.principal.imagePath : 'avatar.jpg'})"
+                     alt="User image" class="rounded-circle" width="40" height="40">
+            </a>
+
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                <li><a class="dropdown-item" href="/profil/moj-profil">Môj profil</a></li>
+                <li sec:authorize="hasAuthority('author')"><a class="dropdown-item" href="/profil/moje-clanky">Moje články</a></li>
+                <li sec:authorize="hasAuthority('admin')"><a class="dropdown-item" href="/profil/administracia">Administracia</a></li>
+                <li><a class="dropdown-item" href="/profil/nastavenia">Nastavenia</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form th:action="@{/logout}" method="POST" style="margin: 0;">
+                        <button type="submit" class="dropdown-item">Odhlásiť sa</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"
+        integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"
+        integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF"
+        crossorigin="anonymous"></script>
+</body>
+</html>

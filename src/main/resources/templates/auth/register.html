@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Registrácia | TECH blog</title>
+    <meta charset="utf-8">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+</head>
+<body class="login">
+<div class="container">
+    <div class="d-flex justify-content-center align-items-center vh-100">
+        <div>
+            <h1 class="text-center">Registrácia do systému<br> tech blog</h1>
+            <!-- FRONTEND VALIDACIE VYPNUTE -->
+            <form method="post" th:action="@{/registracia}" th:object="${user}" class="text-center">
+                <div class="mb-2">
+                    <label for="meno" class="form-label">Meno:</label>
+                    <input type="text" id="meno" name="firstname" placeholder="Zadajte meno" class="form-control" th:field="*{firstName}">
+                    <p th:if="${#fields.hasErrors('firstName')}" class="text-danger" th:errors="*{firstName}">Error</p>
+                </div>
+                <div class="mb-2">
+                    <label for="priezvisko" class="form-label">Priezvisko:</label>
+                    <input type="text" id="priezvisko" name="lastname" placeholder="Zadajte priezvisko" class="form-control" th:field="*{lastName}">
+                    <p th:if="${#fields.hasErrors('lastName')}" class="text-danger" th:errors="*{lastName}">Error</p>
+                </div>
+                <div class="mb-2">
+                    <label for="login" class="form-label">E-mail:</label>
+                    <input type="text" id="login" name="mail" placeholder="Zadajte e-mail" class="form-control" th:field="*{email}" >
+                    <p th:if="${#fields.hasErrors('email')}" class="text-danger" th:errors="*{email}">Error</p>
+                </div>
+                <div class="mb-2">
+                    <label for="pwd" class="form-label">Heslo:</label>
+                    <input type="password" id="pwd" name="pwd" placeholder="Zadajte heslo" class="form-control" th:field="*{password}" >
+                    <p th:if="${passwordError}" class="text-danger" th:text="${passwordError}">Error</p>
+                </div>
+                <div class="mb-2">
+                    <label for="pwd-repeat" class="form-label">Heslo na overenie:</label>
+                    <input type="password" id="pwd-repeat" name="pwdrepeat" placeholder="Zadajte heslo na overenie" class="form-control" >
+                </div>
+
+                <input type="hidden" name="operacia" value="registracia">
+                <input type="submit" value="Registrovať sa!" class="btn btn-primary">
+            </form>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>

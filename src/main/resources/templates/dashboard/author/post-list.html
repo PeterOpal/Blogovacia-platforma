@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Moje články | TECH blog</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+</head>
+<body>
+<header th:replace="fragments/header :: header"></header>
+
+<div class="container mt-50 mb-50">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="text-center"><b>Moje články</b></h1>
+        <a href="/profil/vytvorit-clanok" class="btn btn-primary">Vytvoriť</a>
+    </div>
+</div>
+
+<div class="container mb-50">
+    <div th:if="${posts == null || #lists.isEmpty(posts)}" class="text-center">
+        <p class="text-muted">Nenašli sa žiadne výsledky</p>
+    </div>
+
+    <div class="row g-4" th:if="${posts != null && !#lists.isEmpty(posts)}">
+        <div th:each="post : ${posts}" class="col-md-4">
+            <a th:href="'/clanok/' + ${post.id}" style="text-decoration: none">
+                <div class="blog-card position-relative">
+                    <img th:src="${post.previewImagePath != null ? post.previewImagePath : 'https://via.placeholder.com/400x200'}"
+                         alt="preview image" class="w-100">
+                    <div class="blog-date" th:text="${#dates.format(post.createdAt, 'dd.MM.yyyy')}"></div>
+                    <div class="blog-card-text">
+                        <div class="blog-title" th:text="${post.postTitle}"></div>
+                        <div class="blog-description" th:text="${post.shortDescription}"></div>
+                        <div class="text-center">
+                            <form th:action="@{/profil/upravit-clanok/{id}(id=${post.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-success mt-20">
+                                    Upraviť
+                                </button>
+                            </form>
+                            <form th:action="@{/profil/vymazat-clanok/{id}(id=${post.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-danger mt-20" onclick="return confirm('Naozaj chces vymazat?');">
+                                    Vymazať
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+<footer th:replace="fragments/footer :: footer"></footer>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"
+        integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"
+        integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF"
+        crossorigin="anonymous"></script>
+<script th:src="@{/script.js}"></script>
+
+</body>
+</html>

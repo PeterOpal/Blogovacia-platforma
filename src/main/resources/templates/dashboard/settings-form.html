@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Upravit profil | TECH blog</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+</head>
+<body>
+<header th:replace="fragments/header :: header"></header>
+
+<div class="container py-5">
+    <form th:action="@{/profil/nastavenia/ulozit}" method="post" enctype="multipart/form-data" th:object="${user}" class="card mx-auto" style="max-width: 600px;">
+        <div class="card-body">
+            <div class="d-flex align-items-center mb-4">
+                <div class="flex-shrink-0 me-4">
+                    <img th:src="'/profile_img/' + ${user.profilePicturePath}" th:if="${user.profilePicturePath}"
+                         alt="Image" class="rounded-circle" style="width: 100px; height: 100px; object-fit: cover;">
+                    <img th:src="'/profile_img/avatar.jpg'" th:if="${user.profilePicturePath == null}" alt="Avatar"
+                         class="rounded-circle" style="width: 100px; height: 100px; object-fit: cover;">
+                    <div class="mt-3">
+                        <label for="profilePictureInput" class="form-label">Zmeniť profilový obrázok</label>
+                        <input type="file" id="profilePictureInput" name="profilePictureInput" class="form-control" accept=".jpg,.jpeg,.png">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="mb-3">
+                        <label for="firstName" class="form-label">Meno</label>
+                        <input type="text" id="firstName" name="firstName" th:field="*{firstName}" class="form-control">
+                    </div>
+                    <div>
+                        <label for="lastName" class="form-label">Priezvisko</label>
+                        <input type="text" id="lastName" name="lastName" th:field="*{lastName}" class="form-control">
+                    </div>
+                </div>
+            </div>
+
+            <div sec:authorize="hasAuthority('author')">
+                <div class="mb-4">
+                    <label for="bio" class="form-label">Bio</label>
+                    <textarea id="bio" name="bio" th:field="*{bio}" class="form-control" style="min-height: 100px;"></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label for="socialLink" class="form-label">Social odkaz</label>
+                    <input type="url" id="socialLink" name="socialLink" th:field="*{socialLink}" class="form-control mb-3">
+
+                    <label for="githubProfile" class="form-label">GitHub profil odkaz</label>
+                    <input type="url" id="githubProfile" name="githubProfile" th:field="*{githubProfile}" class="form-control">
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <button type="submit" class="btn btn-primary">Uložiť zmeny</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<footer th:replace="fragments/footer :: footer"></footer>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"
+        integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"
+        integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF"
+        crossorigin="anonymous"></script>
+<script th:src="@{/script.js}"></script>
+
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Články | TECH blog</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+</head>
+<body>
+<header th:replace="fragments/header :: header"></header>
+
+<div class="container mt-50">
+    <div class="row justify-content-center">
+        <div class="col-12 text-center">
+            <h1>
+                <b>Administrácia</b>
+            </h1>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-20 mb-50">
+    <div class="accordion" id="accordionExample">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingOne">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#categories"
+                        aria-expanded="true" aria-controls="categories">
+                    Kategórie
+                </button>
+            </h2>
+            <div id="categories" class="accordion-collapse collapse" aria-labelledby="headingOne"
+                 data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+
+                    <div th:if="${categoryMessage != null}" class="alert alert-success" role="alert">
+                        <span th:text="${categoryMessage}"></span>
+                    </div>
+
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th scope="col">Názov</th>
+                            <th scope="col">Popis</th>
+                            <th scope="col">Aktualizovať</th>
+                            <th scope="col">Vymazať</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="category : ${categories}">
+                            <td th:text="${category.categoryName}"></td>
+                            <td th:text="${category.categoryDescription}"></td>
+                            <td>
+                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editModal"
+                                        th:data-category-id="${category.id}"
+                                        th:data-category-name="${category.categoryName}"
+                                        th:data-category-description="${category.categoryDescription}"
+                                        onclick="editCategory(this)">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </td>
+                            <td>
+                                <form th:action="@{/profil/administracia/kategoria/vymazat}" method="post">
+                                    <input type="hidden" name="categoryId" th:value="${category.id}" />
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="4">
+                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editModal"
+                                        data-category-id="" data-category-name="" data-category-description=""
+                                        onclick="editCategory(this)">
+                                    Pridať novú kategóriu
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingTwo">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#tags" aria-expanded="false" aria-controls="tags">
+                    Tagy
+                </button>
+            </h2>
+            <div id="tags" class="accordion-collapse collapse" aria-labelledby="headingTwo"
+                 data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+
+                    <div th:if="${tagMessage != null}" class="alert alert-success" role="alert">
+                        <span th:text="${tagMessage}"></span>
+                    </div>
+
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th scope="col">Názov</th>
+                            <th scope="col">Aktualizovať</th>
+                            <th scope="col">Vymazať</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="tag : ${tags}">
+                            <td th:text="${tag.name}"></td>
+                            <td>
+                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editModalTag"
+                                        th:data-tag-id="${tag.id}" th:data-tag-name="${tag.name}"
+                                        onclick="editTag(this)">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </td>
+                            <td>
+                                <form th:action="@{/profil/administracia/tag/vymazat}" method="post">
+                                    <input type="hidden" name="tagId" th:value="${tag.id}" />
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">
+                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editModalTag"
+                                        data-tag-id="" data-tag-name=""
+                                        onclick="editTag(this)">
+                                    Pridať nový tag
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#role"
+                        aria-expanded="true" aria-controls="role">
+                    Role
+                </button>
+            </h2>
+            <div id="role" class="accordion-collapse collapse" aria-labelledby="headingThree"
+                 data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+
+                    <div th:if="${roleMessage != null}" class="alert alert-success" role="alert">
+                        <span th:text="${roleMessage}"></span>
+                    </div>
+
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th scope="col">Meno</th>
+                            <th scope="col">Priezvisko</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Zmeniť na autor</th>
+                            <th scope="col">Zmeniť na admin</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="user : ${users}">
+                            <td th:text="${user.firstName}"></td>
+                            <td th:text="${user.lastName}"></td>
+                            <td th:text="${user.role}"></td>
+                            <td>
+                                <form th:action="@{/profil/administracia/role/aktualizovat}" method="post">
+                                    <input type="hidden" name="roleName" value="author">
+                                    <input type="hidden" name="userId" th:value="${user.id}">
+                                    <button type="submit" class="btn btn-primary">Zmeniť na autor</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form th:action="@{/profil/administracia/role/aktualizovat}" method="post">
+                                    <input type="hidden" name="roleName" value="admin">
+                                    <input type="hidden" name="userId" th:value="${user.id}">
+                                    <button type="submit" class="btn btn-primary">Zmeniť na admin</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit modal - categories  -->
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Edit Category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/profil/administracia/kategoria/aktualizovat}" id="categoryForm" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="categoryId" id="modalCategoryId" />
+                    <div class="mb-3">
+                        <label for="modalCategoryName" class="form-label">Názov</label>
+                        <input type="text" class="form-control" id="modalCategoryName" name="categoryName" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="modalCategoryDescription" class="form-label">Popis</label>
+                        <textarea class="form-control" id="modalCategoryDescription" name="categoryDescription" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zatvoriť</button>
+                    <button type="submit" class="btn btn-primary">Uložiť</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--Edit modal - tags -->
+<div class="modal fade" id="editModalTag" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel2">Edit Tag</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/profil/administracia/tag/aktualizovat}" id="tagForm" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="tagId" id="modalTagId" />
+                    <div class="mb-3">
+                        <label for="modalTagName" class="form-label">Názov</label>
+                        <input type="text" class="form-control" id="modalTagName" name="tagName" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zatvoriť</button>
+                    <button type="submit" class="btn btn-primary">Uložiť</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="fragments/footer :: footer"></footer>
+<script>
+    function editCategory(button) {
+        const categoryId = button.getAttribute('data-category-id');
+        const categoryName = button.getAttribute('data-category-name');
+        const categoryDescription = button.getAttribute('data-category-description');
+        const form = document.querySelector("#categoryForm");
+
+        document.getElementById('modalCategoryId').value = "";
+        document.getElementById('modalCategoryName').value = "";
+        document.getElementById('modalCategoryDescription').value = "";
+
+        if(categoryId){
+            document.getElementById('modalCategoryId').value = categoryId;
+            document.getElementById('modalCategoryName').value = categoryName;
+            document.getElementById('modalCategoryDescription').value = categoryDescription;
+            form.setAttribute("action", "/profil/administracia/kategoria/aktualizovat");
+            document.getElementById('editModalLabel').textContent  = "Aktualizovať kategóriu";
+        } else{
+            document.getElementById('editModalLabel').textContent  = "Pridať kategóriu";
+            form.setAttribute("action", "/profil/administracia/kategoria/pridat");
+        }
+    }
+
+    function editTag(button) {
+        const tagId = button.getAttribute('data-tag-id');
+        const tagName = button.getAttribute('data-tag-name');
+        const form = document.querySelector("#tagForm");
+
+        document.getElementById('modalTagId').value = "";
+        document.getElementById('modalTagName').value = "";
+
+        if(tagId){
+            document.getElementById('modalTagId').value = tagId;
+            document.getElementById('modalTagName').value = tagName;
+            document.getElementById('editModalLabel2').textContent  = "Aktualizovať tag";
+            form.setAttribute("action", "/profil/administracia/tag/aktualizovat");
+        } else{
+            document.getElementById('editModalLabel2').textContent  = "Pridať tag";
+            form.setAttribute("action", "/profil/administracia/tag/pridat");
+        }
+
+
+    }
+
+    //otvorit accordion
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.location.hash === "#kategoria") {
+            const accordionElement = document.querySelector("#categories");
+            openAccordion(accordionElement);
+        }
+        if (window.location.hash === "#tag") {
+            const accordionElement = document.querySelector("#tags");
+            openAccordion(accordionElement);
+        }
+        if (window.location.hash === "#role") {
+            const accordionElement = document.querySelector("#role");
+            openAccordion(accordionElement);
+        }
+    });
+
+    function openAccordion(accordionElement){
+        if (accordionElement) {
+            accordionElement.classList.add("show");
+            accordionElement.scrollIntoView({ behavior: "smooth" });
+        }
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"
+        integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"
+        integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF"
+        crossorigin="anonymous"></script>
+<script th:src="@{/script.js}"></script>
+
+</body>
+</html>

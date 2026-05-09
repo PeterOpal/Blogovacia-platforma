@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Prihlásenie | TECH blog</title>
+    <meta charset="utf-8">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+</head>
+<body class="login">
+<div class="container">
+    <div class="d-flex justify-content-center align-items-center vh-100">
+        <div>
+            <h1 class="text-center">Prihlásenie do systému <br>Tech Blog</h1>
+            <div class="mb-2">
+                <form method="post" th:action="@{/log-in}" class="text-center">
+                    <label for="login" class="form-label">E-mail:</label>
+                    <input type="email" id="login" name="username" placeholder="zadajte e-mail" class="form-control" required>
+                    <br>
+                    <label for="pwd" class="form-label">Heslo:</label>
+                    <input type="password" id="pwd" name="password" placeholder="zadajte heslo" class="form-control" required>
+                    <br>
+                    <div class="d-flex">
+                        <input style="margin-left: 65px;" type="submit" value="Prihlásiť sa!" class="btn btn-primary">
+                        <span class="my-auto mx-2">alebo</span>
+                        <a th:href="@{/registracia}"  class="btn btn-primary">Registrácia</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

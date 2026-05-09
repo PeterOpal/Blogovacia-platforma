@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Články | TECH blog</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+</head>
+<body>
+<header th:replace="fragments/header :: header"></header>
+
+<div class="container mt-50">
+    <div class="row justify-content-center">
+        <div class="col-12 text-center">
+            <h1>
+                <b th:text="${categoryName != null && !#strings.isEmpty(categoryName) ? categoryName : 'Vyhľadávanie'}"></b>
+            </h1>
+            <p th:if="categoryDescription" th:text="${categoryDescription}"></p>
+            <div class="d-flex justify-content-center"
+                 th:if="${(categoryName != null and !#strings.isEmpty(categoryName)) or (keyword != null and keyword != '')}">
+            <a href="/" class="btn btn-outline-secondary d-flex align-items-center">
+                    <i class="fas fa-arrow-left me-2"></i> SPÄŤ NA CELÝ ZOZNAM
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center mt-20">
+        <div class="col-md-6">
+            <div class="search-container">
+                <form th:action="@{/vyhladavanie}" method="get" class="search-form">
+                    <input type="text" name="keyword" class="form-control search-input" th:value="${keyword}" placeholder="Hľadať články... (stlačte enter)">
+                    <input type="hidden" name="catId" th:if="${categoryId}" th:value="${categoryId}">
+                    <input type="hidden" name="catId" th:if="${categoryId==null || categoryId==0}" value="0">
+                </form>
+                <i class="fas fa-search search-icon"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--KATEGORIE-->
+<div class="container py-5" th:if="${categories != null && !#lists.isEmpty(categories)}">
+    <h5 class="text-muted text-uppercase mb-4" style="font-size: 15px;"><b>Kategórie</b></h5>
+    <div class="row g-4">
+        <div class="col-md-3" th:each="category, iterStat : ${categories}"
+             th:classappend="${iterStat.index >= 8} ? 'hidden-category'">
+            <a th:href="@{'/kategoria/' + ${category.id}}" class="category-card text-center"
+               style="display: block; text-decoration: none; padding: 25px; color: inherit;">
+                <div class="category-name" th:text="${category.categoryName}">Default Name</div>
+            </a>
+        </div>
+    </div>
+    <div class="text-center mt-4">
+        <button id="show-more-btn" class="btn btn-outline-primary btn-lg px-4 py-2">
+            <span id="button-text">Zobraziť viac</span>
+        </button>
+    </div>
+</div>
+
+
+<!--CLANKY-->
+<div class="container py-5">
+    <h5 class="text-muted text-uppercase mb-4" style="font-size: 15px;">
+        <b th:text="${categoryName != null && !#strings.isEmpty(categoryName) ? 'Články v kategórii: ' + categoryName : 'Všetky články'}"></b>
+        <b th:if="${keyword}">, ktoré obsahujú výraz: </b>
+        <i><b th:text="${keyword}"></b></i>
+    </h5>
+
+    <div th:if="${posts == null || #lists.isEmpty(posts)}" class="text-center">
+        <p class="text-muted">Nenašli sa žiadne výsledky</p>
+    </div>
+
+    <div class="row g-4" th:if="${posts != null && !#lists.isEmpty(posts)}">
+        <div th:each="post : ${posts}" class="col-md-4">
+            <a th:href="'/clanok/' + ${post.id}" style="text-decoration: none">
+                <div class="blog-card position-relative">
+                    <img th:src="${post.previewImagePath != null ? post.previewImagePath : 'https://via.placeholder.com/400x200'}"
+                         alt="preview image" class="w-100">
+                    <div class="blog-date" th:utext="${#dates.format(post.createdAt, 'dd.MM.yyyy')} + '<br>' + ${post.timeToRead} + ' min. na prečítanie'"></div>
+                    <div class="blog-card-text">
+                        <div class="blog-title" th:text="${post.postTitle}"></div>
+                        <div class="blog-description" th:text="${post.shortDescription}"></div>
+                        <div class="blog-footer">
+                        <div class="blog-author" th:text="'Napísal: ' + ${post.author.firstName} + ' ' + ${post.author.lastName}"></div>
+                            <span th:if="${post.techLevel == 'beginner'}" class="blog-author">
+                                <i class="fas fa-leaf" style="color: green;"></i> pre začiatočníkov
+                            </span>
+                            <span th:if="${post.techLevel == 'intermediate'}" class="blog-author">
+                                <i class="fas fa-user-graduate" style="color: goldenrod;"></i> pre pokročilých
+                            </span>
+                            <span th:if="${post.techLevel == 'advanced'}" class="blog-author">
+                                <i class="fas fa-brain" style="color: red;"></i> pre expertov
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<section class="pagination" th:if="${totalPages > 1}">
+    <div class="" th:if="${categoryName == null || searchPagination}">
+        <div class="state-layer">
+            <a th:href="@{|${keyword != null and keyword != '' ?
+                 (categoryId != null ? '/vyhladavanie?keyword=' + keyword + '&catId=' + categoryId + '&page=' + (currentPage - 1)
+                                : '/vyhladavanie?keyword=' + keyword + '&page=' + (currentPage - 1))
+                 : (categoryId != null ? '/?catId=' + categoryId + '&page=' + (currentPage - 1)
+                                  : '/?page=' + (currentPage - 1))}|}"
+               th:if="${currentPage > 0}">
+                <button class="arrow">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </a>
+
+            <div th:each="i : ${#numbers.sequence(currentPage - 2 > 0 ? currentPage - 2 : 0, currentPage + 2 < totalPages - 1 ? currentPage + 2 : totalPages - 1)}"
+                 th:classappend="${i == currentPage} ? 'page-number active' : 'page-number'">
+                <a style="text-decoration: none;"
+                   th:href="@{|${keyword != null and keyword != '' ?
+                (categoryId != null ? '/vyhladavanie?keyword=' + keyword + '&catId=' + categoryId + '&page=' + i
+                               : '/vyhladavanie?keyword=' + keyword + '&page=' + i)
+                : (categoryId != null ? '/?catId=' + categoryId + '&page=' + i
+                                 : '/?page=' + i)}|}"
+                   th:text="${i + 1}">
+                </a>
+            </div>
+
+            <a th:href="@{|${keyword != null and keyword != '' ?
+                 (categoryId != null ? '/vyhladavanie?keyword=' + keyword + '&catId=' + categoryId + '&page=' + (currentPage + 1)
+                                : '/vyhladavanie?keyword=' + keyword + '&page=' + (currentPage + 1))
+                 : (categoryId != null ? '/?catId=' + categoryId + '&page=' + (currentPage + 1)
+                                  : '/?page=' + (currentPage + 1))}|}"
+               th:if="${currentPage < totalPages - 1}">
+                <button class="arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </a>
+        </div>
+    </div>
+    <div class="" th:if="${categoryName != null && searchPagination==false}">
+        <div class="state-layer">
+            <a th:href="@{/kategoria/{categoryId}?page={pageValue} (categoryId=${categoryId},pageValue=${currentPage-1})}" th:if="${currentPage > 0}">
+                <button class="arrow">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </a>
+
+            <div th:each="i : ${#numbers.sequence(currentPage - 2 > 0 ? currentPage - 2 : 0, currentPage + 2 < totalPages - 1 ? currentPage + 2 : totalPages - 1)}"
+                 th:classappend="${i == currentPage} ? 'page-number active' : 'page-number'">
+                <a style="text-decoration: none;" th:href="@{/kategoria/{categoryId}?page={pageValue} (categoryId=${categoryId},pageValue=${i})}" th:text="${i + 1}"></a>
+            </div>
+
+            <a th:href="@{/kategoria/{categoryId}?page={pageValue} (categoryId=${categoryId},pageValue=${currentPage+1})}" th:if="${currentPage < totalPages - 1}">
+                <button class="arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </a>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="fragments/footer :: footer"></footer>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"
+        integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"
+        integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF"
+        crossorigin="anonymous"></script>
+<script th:src="@{/script.js}"></script>
+
+</body>
+</html>

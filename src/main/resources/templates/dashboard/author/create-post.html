@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Vytvoriť článok | TECH blog</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="stylesheet" th:href="@{/custom-fields/css/multiselect-dropdown.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/editor/rte_theme_default.css}">
+    <script type="text/javascript" th:src="@{/editor/rte.js}"></script>
+    <script type="text/javascript" th:src="@{/editor/all_plugins.js}"></script>
+</head>
+<body>
+<header th:replace="fragments/header :: header"></header>
+
+<div class="container mt-50">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="text-center"><b>Vytvoriť nový článok</b></h1>
+    </div>
+</div>
+
+<div class="container">
+    <form th:action="@{/profil/ulozit-clanok}" onsubmit="return getHTMLcode();" th:object="${post}" method="post">
+        <div class="mb-3">
+            <label for="postTitle" class="form-label">Názov článku*</label>
+            <input type="text" class="form-control" id="postTitle" name="postTitle" th:field="*{postTitle}">
+            <p th:if="${#fields.hasErrors('postTitle')}" class="text-danger" th:errors="*{postTitle}">Error</p>
+        </div>
+
+        <div class="mb-3">
+            <label for="shortDescription" class="form-label">Krátky popis*</label>
+            <textarea class="form-control" id="shortDescription" name="shortDescription" rows="3" th:field="*{shortDescription}"></textarea>
+            <p th:if="${#fields.hasErrors('shortDescription')}" class="text-danger" th:errors="*{shortDescription}">Error</p>
+        </div>
+
+        <div class="mb-3">
+            <label for="previewImage" class="form-label">Obrázok (náhlad)*</label>
+            <input type="url" class="form-control" id="previewImage" name="previewImagePath" placeholder="URL" th:field="*{previewImagePath}">
+            <p th:if="${#fields.hasErrors('previewImagePath')}" class="text-danger" th:errors="*{previewImagePath}">Error</p>
+        </div>
+
+        <div class="mb-3">
+            <label for="category" class="form-label">Kategória*</label>
+            <select class="form-select" id="category" name="category" th:field="*{categoryId}">
+                <option disabled="disabled" selected="selected" value="">Vyberte</option>
+                <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.categoryName}"></option>
+                <p th:if="${#fields.hasErrors('categoryId')}" class="text-danger" th:errors="*{categoryId}">Error</p>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="tags" class="form-label">Tagy</label>
+            <select id="tags" name="tagIds" data-placeholder="Vyberte" multiple>
+                <option th:each="tag : ${tags}" th:value="${tag.id}" th:text="${tag.name}" ></option>
+            </select>
+
+            <div id="customTags"></div>
+            <input type="hidden" id="hiddenTagIds" name="tagIds" th:field="*{tagIds}">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Obsah článku*</label>
+            <div id="div_editor1"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="timeToRead" class="form-label">Počet minúty na prečítanie*</label>
+            <input type="number" class="form-control" id="timeToRead" name="timeToRead" min="1" th:field="*{timeToRead}">
+            <p th:if="${#fields.hasErrors('timeToRead')}" class="text-danger" th:errors="*{timeToRead}">Error</p>
+        </div>
+
+        <div class="mb-3">
+            <label for="techLevel" class="form-label">IT znalosť*</label>
+            <select class="form-select" id="techLevel" name="techLevel" th:field="*{techLevel}">
+                <option value="" disabled selected>Vyberte</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+            </select>
+            <p th:if="${#fields.hasErrors('techLevel')}" class="text-danger" th:errors="*{techLevel}">Error</p>
+        </div>
+
+        <div class="mb-3">
+            <label for="githubRepository" class="form-label">GitHub repository</label>
+            <input type="url" class="form-control" id="githubRepository" name="githubRepository" placeholder="URL" th:field="*{githubRepository}">
+        </div>
+
+        <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="publish" name="activePost" th:field="*{activePost}">
+            <label class="form-check-label" for="publish">Publikovať <small>(Nezakliknutie a uloženie znamená, že článok ešte nebude dostupný pre čitateľov.)</small></label>
+        </div>
+
+        <input type="hidden" id="htmlcode" name="postContent" th:field="*{postContent}">
+        <input type="hidden" th:field="*{id}" id="id" name="id">
+        <button type="submit" class="btn btn-primary mb-50">Uložiť</button>
+    </form>
+</div>
+<script>
+    //wysywig
+    var editor1cfg = {}
+    var editor1 = new RichTextEditor("#div_editor1", editor1cfg);
+
+    function getHTMLcode(){
+        var htmlCode = editor1.getHTMLCode();
+        document.getElementById("htmlcode").value = htmlCode;
+        return true;
+    }
+
+    //wysywig update
+    if(document.getElementById("htmlcode").value){
+        editor1.setHTMLCode(document.getElementById("htmlcode").value);
+    }
+
+    //na tagy
+    document.addEventListener('DOMContentLoaded', function () {
+        const selectElement = document.getElementById('tags');
+        const customDiv = document.getElementById('customTags');
+        const hiddenField = document.getElementById('hiddenTagIds');
+
+        if (hiddenField.value) {
+            const preselectedValues = hiddenField.value.split(',');
+            console.log('Preselected Values:', preselectedValues);
+
+            preselectedValues.forEach(value => {
+                const option = selectElement.querySelector(`option[value="${value}"]`);
+                if (option) {
+                    option.setAttribute('selected', 'selected');
+                    console.log(`Option with value ${value} marked as selected`);
+                }
+            });
+        }
+
+        const multiSelect = new MultiSelect(selectElement, {
+            placeholder: 'Vyberte',
+            search: true,
+            selectAll: false,
+            onChange: function (value, text, element) {
+                const selectedValues = multiSelect.selectedItems.map(item => item.value);
+
+                hiddenField.value = selectedValues.join(',');
+                console.log('Selected tags:', hiddenField.value);
+            }
+        });
+        //multiSelect.selectElement(4);
+        //customDiv.appendChild(selectElement.nextElementSibling);
+    });
+
+</script>
+<footer th:replace="fragments/footer :: footer"></footer>
+<script th:src="@{/custom-fields/multiselect-dropdown.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"
+        integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"
+        integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF"
+        crossorigin="anonymous"></script>
+<script th:src="@{/script.js}"></script>
+
+</body>
+</html>
